@@ -1,6 +1,8 @@
 import streamlit as st
 import re
 import hashlib
+import random
+
 
 if "accounts" not in st.session_state:
     st.session_state.accounts = {}
@@ -127,6 +129,9 @@ if st.session_state.show_sign_up_form:
                 if username in st.session_state.accounts:
                     st.error("Username already taken! Choose another one.")
                 else:
+                    # Generates a random 10-digit account number
+                    account_number = "".join([str(random.randint(0, 9)) for _ in range(10)])
+
                     # Create the new account dictionary
                     st.session_state.accounts[username] = {
                         "firstname": firstname,
@@ -137,7 +142,8 @@ if st.session_state.show_sign_up_form:
                         "gender": gender,
                         "password": hash_password(password), # Hashed Password!
                         "pin": hash_pin(pin), #Hashed Pin
-                        "balance": 10000
+                        "balance": 10000,
+                        "account_no": account_number
                     }                    
                     st.success(f"Account successfully created for {username.title()}!")
                     st.session_state.show_sign_up_form = False
@@ -183,6 +189,10 @@ if "logged_in_user" in st.session_state:
 
     st.title(f"Welcome back, {user['firstname']}! 👋")
     st.write(f"Username: @{st.session_state.logged_in_user}")
+
+    # Display their newly generated 10-digit account number!
+    st.info(f"Account Number: {user['account_no']}")
+    
     st.metric(label="Available Balance", value=f"${user['balance']:,.2f}")
 
     if st.button("Log Out"):
